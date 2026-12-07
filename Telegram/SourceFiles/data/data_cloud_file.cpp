@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "data/data_cloud_file.h"
 
+#include "core/application.h"
+#include "core/core_settings.h"
 #include "data/data_file_origin.h"
 #include "data/data_session.h"
 #include "main/main_session.h"
@@ -243,6 +245,20 @@ void LoadCloudFile(
 		Fn<void()> progress,
 		bool decodeImage,
 		int downloadFrontPartSize = 0) {
+	if (Core::App().settings().blockUserpics()) {
+		const auto storage = std::get_if<StorageFileLocation>(
+			&file.location.file().data);
+		const auto isPeerPhoto = IsProfilePhotoOrigin(origin)
+			|| (storage
+				&& storage->type() == StorageFileLocation::Type::PeerPhoto);
+		if (isPeerPhoto) {
+			if (const auto loader = base::take(file.loader)) {
+				loader->cancel();
+			}
+			file.flags |= CloudFile::Flag::Cancelled;
+			return;
+		}
+	}
 	const auto loadSize = (downloadFrontPartSize > 0)
 		? std::min(downloadFrontPartSize, file.byteSize)
 		: file.byteSize;

@@ -8,9 +8,12 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "media/streaming/media_streaming_loader_mtproto.h"
 
 #include "apiwrap.h"
+#include "core/application.h"
+#include "core/core_settings.h"
 #include "main/main_session.h"
 #include "storage/cache/storage_cache_types.h"
 #include "storage/streamed_file_downloader.h"
+#include "ui/image/image_location.h"
 
 namespace Media {
 namespace Streaming {
@@ -44,6 +47,19 @@ int64 LoaderMtproto::size() const {
 
 void LoaderMtproto::load(int64 offset) {
 	crl::on_main(this, [=] {
+		if (Core::App().settings().blockUserpics()) {
+			const auto storage = std::get_if<StorageFileLocation>(
+				&location().data);
+			const auto isPeerPhoto = Data::IsProfilePhotoOrigin(fileOrigin())
+				|| (storage
+					&& storage->type() == StorageFileLocation::Type::PeerPhoto);
+			if (isPeerPhoto) {
+				cancelAllRequests();
+				removeFromQueue();
+				cancelOnFail();
+				return;
+			}
+		}
 		if (_downloader) {
 			const auto weak = base::make_weak(this);
 			auto bytes = _downloader->readLoadedPart(offset);

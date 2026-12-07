@@ -56,6 +56,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "chat_helpers/message_field.h"
 #include "core/application.h"
 #include "core/core_cloud_password.h"
+#include "core/core_settings.h"
 #include "data/business/data_shortcut_messages.h"
 #include "data/components/credits.h"
 #include "data/components/ephemeral_messages.h"
@@ -3064,7 +3065,9 @@ void ApiWrap::refreshFileReference(
 			fail();
 		}
 	}, [&](Data::FileOriginUserPhoto data) {
-		if (const auto user = _session->data().user(data.userId)) {
+		if (Core::App().settings().blockUserpics()) {
+			fail();
+		} else if (const auto user = _session->data().user(data.userId)) {
 			request(MTPphotos_GetUserPhotos(
 				user->inputUser(),
 				MTP_int(-1),
@@ -3074,12 +3077,18 @@ void ApiWrap::refreshFileReference(
 			fail();
 		}
 	}, [&](Data::FileOriginFullUser data) {
-		if (const auto user = _session->data().user(data.userId)) {
+		if (Core::App().settings().blockUserpics()) {
+			fail();
+		} else if (const auto user = _session->data().user(data.userId)) {
 			request(MTPusers_GetFullUser(user->inputUser()));
 		} else {
 			fail();
 		}
 	}, [&](Data::FileOriginPeerPhoto data) {
+		if (Core::App().settings().blockUserpics()) {
+			fail();
+			return;
+		}
 		const auto peer = _session->data().peer(data.peerId);
 		if (const auto channel = peer->asChannel()) {
 			request(MTPchannels_GetFullChannel(

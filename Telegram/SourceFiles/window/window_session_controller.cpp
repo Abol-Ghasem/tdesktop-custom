@@ -52,6 +52,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "core/application.h"
 #include "core/click_handler_types.h"
 #include "core/core_screenshot_protection.h"
+#include "core/core_settings.h"
 #include "core/file_utilities.h"
 #include "core/shortcuts.h"
 #include "core/ui_integration.h"
@@ -1869,6 +1870,14 @@ SessionController::SessionController(
 		}
 		checkOpenedFilter();
 		crl::on_main(this, processFiltersMenu);
+	}, lifetime());
+
+	Core::App().settings().blockUserpicsChanges(
+	) | rpl::on_next([=] {
+		session->notifyDownloaderTaskFinished();
+		if (const auto widget = window().widget()) {
+			widget->update();
+		}
 	}, lifetime());
 
 	session->data().itemIdChanged(

@@ -17,6 +17,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "boxes/edit_privacy_box.h"
 #include "calls/calls_instance.h"
 #include "core/application.h"
+#include "core/core_settings.h"
 #include "data/data_changes.h"
 #include "data/data_file_origin.h"
 #include "data/data_histories.h"
@@ -816,6 +817,19 @@ QPoint UserpicButton::prepareRippleStartPosition() const {
 void UserpicButton::processPeerPhoto() {
 	Expects(_peer != nullptr);
 
+	if (Core::App().settings().blockUserpics()) {
+		_showPeerUserpic = true;
+		_userpicView = {};
+		_nonPersonalView = nullptr;
+		_waiting = false;
+		if (_role == Role::OpenPhoto) {
+			_canOpenPhoto = false;
+			updateCursor();
+			clearStreaming();
+		}
+		return;
+	}
+
 	const auto user = _peer->asUser();
 	const auto nonPersonal = (user && _source != Source::PeerPhoto)
 		? _peer->session().api().peerPhoto().nonPersonalPhoto(user)
@@ -929,6 +943,10 @@ void UserpicButton::streamingReady(Media::Streaming::Information &&info) {
 void UserpicButton::updateVideo() {
 	Expects(_role == Role::OpenPhoto);
 
+	if (Core::App().settings().blockUserpics()) {
+		clearStreaming();
+		return;
+	}
 	const auto id = _peer->userpicPhotoId();
 	if (!id) {
 		clearStreaming();

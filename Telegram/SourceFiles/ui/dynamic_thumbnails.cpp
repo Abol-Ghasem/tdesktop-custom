@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "ui/dynamic_thumbnails.h"
 
+#include "core/application.h"
+#include "core/core_settings.h"
 #include "data/stickers/data_custom_emoji.h"
 #include "data/data_changes.h"
 #include "data/data_cloud_file.h"
@@ -349,7 +351,9 @@ QImage PeerUserpic::image(int size) {
 }
 
 bool PeerUserpic::waitingUserpicLoad() const {
-	return _peer->hasUserpic() && _peer->useEmptyUserpic(_subscribed->view);
+	return !Core::App().settings().blockUserpics()
+		&& _peer->hasUserpic()
+		&& _peer->useEmptyUserpic(_subscribed->view);
 }
 
 void PeerUserpic::subscribeToUpdates(Fn<void()> callback) {

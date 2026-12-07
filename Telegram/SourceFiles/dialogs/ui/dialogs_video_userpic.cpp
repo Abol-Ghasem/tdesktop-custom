@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "dialogs/ui/dialogs_video_userpic.h"
 
+#include "core/application.h"
+#include "core/core_settings.h"
 #include "core/file_location.h"
 #include "data/data_file_origin.h"
 #include "data/data_peer.h"
@@ -40,6 +42,13 @@ void VideoUserpic::paintLeft(
 		int w,
 		int size,
 		bool paused) {
+	if (Core::App().settings().blockUserpics()) {
+		_video = nullptr;
+		_videoPhotoMedia = nullptr;
+		_videoPhotoId = 0;
+		_peer->paintUserpicLeft(p, view, x, y, w, size);
+		return;
+	}
 	_lastSize = size;
 
 	const auto photoId = _peer->userpicPhotoId();

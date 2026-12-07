@@ -14,6 +14,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "base/unixtime.h"
 #include "core/application.h"
 #include "core/click_handler_types.h"
+#include "core/core_settings.h"
 #include "data/data_changes.h"
 #include "data/data_channel.h"
 #include "data/data_chat.h"
@@ -414,6 +415,13 @@ void PeerData::setUserpicPhoto(const MTPPhoto &data) {
 }
 
 QImage *PeerData::userpicCloudImage(Ui::PeerUserpicView &view) const {
+	if (Core::App().settings().blockUserpics() && !isNotificationsUser()) {
+		if (view.cloud) {
+			view.cloud = nullptr;
+			view.cached = QImage();
+		}
+		return nullptr;
+	}
 	if (!_userpic.isCurrentView(view.cloud)) {
 		if (!_userpic.empty()) {
 			view.cloud = _userpic.createView();
@@ -462,6 +470,9 @@ void PeerData::paintUserpic(
 }
 
 void PeerData::loadUserpic() {
+	if (Core::App().settings().blockUserpics()) {
+		return;
+	}
 	_userpic.load(&session(), userpicOrigin());
 }
 
@@ -470,10 +481,16 @@ bool PeerData::hasUserpic() const {
 }
 
 Ui::PeerUserpicView PeerData::activeUserpicView() {
+	if (Core::App().settings().blockUserpics()) {
+		return {};
+	}
 	return { .cloud = _userpic.empty() ? nullptr : _userpic.activeView() };
 }
 
 Ui::PeerUserpicView PeerData::createUserpicView() {
+	if (Core::App().settings().blockUserpics()) {
+		return {};
+	}
 	if (_userpic.empty()) {
 		return {};
 	}
@@ -483,7 +500,8 @@ Ui::PeerUserpicView PeerData::createUserpicView() {
 }
 
 bool PeerData::useEmptyUserpic(Ui::PeerUserpicView &view) const {
-	return !userpicCloudImage(view);
+	return (Core::App().settings().blockUserpics() && !isNotificationsUser())
+		|| !userpicCloudImage(view);
 }
 
 InMemoryKey PeerData::userpicUniqueKey(Ui::PeerUserpicView &view) const {

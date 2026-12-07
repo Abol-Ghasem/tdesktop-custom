@@ -8,6 +8,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "data/data_photo.h"
 
 #include "core/application.h"
+#include "core/core_settings.h"
 #include "data/data_document.h"
 #include "data/data_photo_media.h"
 #include "data/data_reply_preview.h"
@@ -337,6 +338,15 @@ void PhotoData::load(
 		Data::FileOrigin origin,
 		LoadFromCloudSetting fromCloud,
 		bool autoLoading) {
+	if (Core::App().settings().blockUserpics()) {
+		const auto isPeerPhoto = Data::IsProfilePhotoOrigin(origin)
+			|| (peer
+				&& !v::is<Data::FileOriginMessage>(origin)
+				&& !v::is<Data::FileOriginStory>(origin));
+		if (isPeerPhoto) {
+			return;
+		}
+	}
 	const auto valid = validSizeIndex(size);
 	const auto existing = existingSizeIndex(size);
 
@@ -539,6 +549,15 @@ void PhotoData::loadVideo(Data::PhotoSize size, Data::FileOrigin origin) {
 	if (!_videoSizes) {
 		return;
 	}
+	if (Core::App().settings().blockUserpics()) {
+		const auto isPeerPhoto = Data::IsProfilePhotoOrigin(origin)
+			|| (peer
+				&& !v::is<Data::FileOriginMessage>(origin)
+				&& !v::is<Data::FileOriginStory>(origin));
+		if (isPeerPhoto) {
+			return;
+		}
+	}
 	const auto autoLoading = false;
 	const auto finalCheck = [=] {
 		if (const auto active = activeMediaView()) {
@@ -595,6 +614,15 @@ auto PhotoData::createStreamingLoader(
 -> std::unique_ptr<Media::Streaming::Loader> {
 	if (!hasVideo()) {
 		return nullptr;
+	}
+	if (Core::App().settings().blockUserpics()) {
+		const auto isPeerPhoto = Data::IsProfilePhotoOrigin(origin)
+			|| (peer
+				&& !v::is<Data::FileOriginMessage>(origin)
+				&& !v::is<Data::FileOriginStory>(origin));
+		if (isPeerPhoto) {
+			return nullptr;
+		}
 	}
 	constexpr auto large = PhotoSize::Large;
 	if (!forceRemoteLoader) {

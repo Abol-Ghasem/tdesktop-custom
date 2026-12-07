@@ -2140,6 +2140,8 @@ PRIVATE
     settings/detailed_settings_button.h
     settings/sections/settings_credits.cpp
     settings/sections/settings_credits.h
+    settings/sections/settings_data_control.cpp
+    settings/sections/settings_data_control.h
     settings/settings_credits_graphics.cpp
     settings/settings_credits_graphics.h
     settings/sections/settings_dictation.cpp

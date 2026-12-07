@@ -28,6 +28,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "calls/calls_instance.h"
 #include "chat_helpers/stickers_lottie.h"
 #include "core/application.h"
+#include "core/core_settings.h"
 #include "core/shortcuts.h"
 #include "data/components/recent_shared_media_gifts.h"
 #include "data/stickers/data_custom_emoji.h"
@@ -1513,6 +1514,9 @@ Fn<void()> TopBar::setupUserpicButton(
 	}
 
 	const auto openPhoto = [=, peer = _peer] {
+		if (Core::App().settings().blockUserpics()) {
+			return;
+		}
 		if (const auto id = peer->userpicPhotoId()) {
 			if (const auto photo = peer->owner().photo(id); photo->date()) {
 				controller->openPhoto(photo, peer);
@@ -3003,7 +3007,9 @@ void TopBar::paintUserpic(QPainter &p, const QRect &geometry) {
 		p.drawImage(geometry, _cachedUserpic);
 		return;
 	}
-	if (_videoUserpicPlayer && _videoUserpicPlayer->ready()) {
+	if (!Core::App().settings().blockUserpics()
+		&& _videoUserpicPlayer
+		&& _videoUserpicPlayer->ready()) {
 		const auto size = st::infoProfileTopBarPhotoSize;
 		const auto paused = _gifPausedChecker();
 		const auto frame = _videoUserpicPlayer->frame(
@@ -3018,7 +3024,8 @@ void TopBar::paintUserpic(QPainter &p, const QRect &geometry) {
 	}
 	const auto key = _peer->userpicUniqueKey(_userpicView);
 	const auto overlayActive = _uploadOverlay && _uploadOverlay->shown();
-	const auto awaitingCloud = _waitingUserpicCloudLoad
+	const auto awaitingCloud = !Core::App().settings().blockUserpics()
+		&& _waitingUserpicCloudLoad
 		&& !_peer->userpicCloudImage(_userpicView);
 	if (!overlayActive && !awaitingCloud && _userpicUniqueKey != key) {
 		_waitingUserpicCloudLoad = false;

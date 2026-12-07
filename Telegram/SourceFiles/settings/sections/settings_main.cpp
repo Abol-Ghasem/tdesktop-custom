@@ -50,6 +50,7 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "settings/sections/settings_calls.h"
 #include "settings/sections/settings_chat.h"
 #include "settings/sections/settings_credits.h"
+#include "settings/sections/settings_data_control.h"
 #include "settings/sections/settings_folders.h"
 #include "settings/sections/settings_information.h"
 #include "settings/sections/settings_notifications.h"
@@ -453,6 +454,19 @@ void BuildSectionButtons(SectionBuilder &builder) {
 			controller->show(Box(PowerSavingBox, PowerSaving::Flags()));
 		},
 		.keywords = { u"battery"_q, u"animations"_q, u"power"_q, u"saving"_q },
+	});
+
+	builder.addSectionButton({
+		.title = tr::lng_settings_data_control(),
+		.targetSection = DataControlId(),
+		.icon = { &st::menuIconNetwork },
+		.keywords = {
+			u"data"_q,
+			u"saving"_q,
+			u"profile"_q,
+			u"photo"_q,
+			u"userpic"_q,
+		},
 	});
 
 	builder.addButton({

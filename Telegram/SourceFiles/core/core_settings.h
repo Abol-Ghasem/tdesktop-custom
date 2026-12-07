@@ -39,6 +39,8 @@ namespace Core {
 
 inline constexpr auto kScreenReaderModeDisabledKey
 	= "screen-reader-mode-disabled"_cs;
+inline constexpr auto kBlockUserpicsKey
+	= "block-userpics"_cs;
 
 struct WindowPosition {
 	int32 moncrc = 0;
@@ -1024,6 +1026,11 @@ public:
 	[[nodiscard]] Dialogs::Ui::QuickDialogAction quickDialogAction() const;
 	void setQuickDialogAction(Dialogs::Ui::QuickDialogAction);
 
+	[[nodiscard]] bool blockUserpics() const;
+	[[nodiscard]] rpl::producer<bool> blockUserpicsValue() const;
+	[[nodiscard]] rpl::producer<bool> blockUserpicsChanges() const;
+	void setBlockUserpics(bool value);
+
 	[[nodiscard]] ushort notificationsVolume() const {
 		return _notificationsVolume;
 	}
@@ -1200,6 +1207,7 @@ private:
 	rpl::variable<bool> _chatFiltersHorizontal = false;
 	rpl::variable<Ui::ChatsFiltersTabsMode> _chatFiltersTabsMode
 		= Ui::ChatsFiltersTabsMode::Default;
+	rpl::variable<bool> _blockUserpics = false;
 	base::flat_map<QByteArray, QByteArray> _prefs;
 
 	rpl::event_stream<> _saveDelayed;

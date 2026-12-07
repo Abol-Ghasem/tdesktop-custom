@@ -7,6 +7,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 */
 #include "ui/peer/video_userpic_player.h"
 
+#include "core/application.h"
+#include "core/core_settings.h"
 #include "data/data_file_origin.h"
 #include "data/data_peer.h"
 #include "data/data_photo.h"
@@ -30,6 +32,10 @@ VideoUserpicPlayer::~VideoUserpicPlayer() = default;
 void VideoUserpicPlayer::setup(
 		not_null<PeerData*> peer,
 		not_null<PhotoData*> photo) {
+	if (Core::App().settings().blockUserpics()) {
+		clear();
+		return;
+	}
 	if (_streamedPhoto == photo && _streamed && _peer == peer) {
 		return;
 	}

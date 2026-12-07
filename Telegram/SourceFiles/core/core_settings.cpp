@@ -1497,6 +1497,7 @@ void Settings::addFromSerialized(
 	_quickDialogAction = Dialogs::Ui::QuickDialogAction(quickDialogAction);
 	_notificationsVolume = notificationsVolume;
 	_sendSilentByDefault = (sendSilentByDefault == 1);
+	_blockUserpics = readPref<bool>(kBlockUserpicsKey, false);
 }
 
 void Settings::clearPref(std::string_view key) {
@@ -1923,10 +1924,15 @@ void Settings::resetOnLastLogout() {
 	_storiesClickTooltipHidden = false;
 	_ttlVoiceClickTooltipHidden = false;
 	const auto srDisabled = readPref<bool>(kScreenReaderModeDisabledKey);
+	const auto blockUserpics = readPref<bool>(kBlockUserpicsKey);
 	_prefs.clear();
 	if (srDisabled) {
 		writePref<bool>(kScreenReaderModeDisabledKey, true);
 	}
+	if (blockUserpics) {
+		writePref<bool>(kBlockUserpicsKey, true);
+	}
+	_blockUserpics = blockUserpics;
 	_ivZoom = 0;
 	_recordVideoMessages = false;
 	_videoQuality = {};
@@ -2163,6 +2169,23 @@ Dialogs::Ui::QuickDialogAction Settings::quickDialogAction() const {
 
 void Settings::setQuickDialogAction(Dialogs::Ui::QuickDialogAction action) {
 	_quickDialogAction = action;
+}
+
+bool Settings::blockUserpics() const {
+	return _blockUserpics.current();
+}
+
+rpl::producer<bool> Settings::blockUserpicsValue() const {
+	return _blockUserpics.value();
+}
+
+rpl::producer<bool> Settings::blockUserpicsChanges() const {
+	return _blockUserpics.changes();
+}
+
+void Settings::setBlockUserpics(bool value) {
+	writePref<bool>(kBlockUserpicsKey, value);
+	_blockUserpics = value;
 }
 
 } // namespace Core

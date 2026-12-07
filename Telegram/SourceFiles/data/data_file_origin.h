@@ -222,6 +222,12 @@ struct FileOrigin {
 	Variant data;
 };
 
+[[nodiscard]] inline bool IsProfilePhotoOrigin(const FileOrigin &origin) {
+	return v::is<FileOriginPeerPhoto>(origin.data)
+		|| v::is<FileOriginUserPhoto>(origin.data)
+		|| v::is<FileOriginFullUser>(origin.data);
+}
+
 struct DocumentFileLocationId {
 	uint64 id = 0;
 };

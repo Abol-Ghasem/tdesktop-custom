@@ -9,12 +9,15 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 
 #include "apiwrap.h"
 #include "base/openssl_help.h"
+#include "core/application.h"
+#include "core/core_settings.h"
 #include "data/data_document.h"
 #include "data/data_session.h"
 #include "main/main_session.h"
 #include "mtproto/facade.h"
 #include "mtproto/mtproto_auth_key.h"
 #include "mtproto/mtproto_response.h"
+#include "ui/image/image_location.h"
 
 namespace Storage {
 namespace {
@@ -509,6 +512,19 @@ bool DownloadMtprotoTask::readyToLoadPart() const {
 }
 
 void DownloadMtprotoTask::loadPart(int sessionIndex) {
+	if (Core::App().settings().blockUserpics()) {
+		const auto storage = std::get_if<StorageFileLocation>(
+			&_location.data);
+		const auto isPeerPhoto = Data::IsProfilePhotoOrigin(_origin)
+			|| (storage
+				&& storage->type() == StorageFileLocation::Type::PeerPhoto);
+		if (isPeerPhoto) {
+			cancelAllRequests();
+			removeFromQueue();
+			cancelOnFail();
+			return;
+		}
+	}
 	if (_resendOffsets.empty()) {
 		makeRequest({ takeNextRequestOffset(), sessionIndex });
 		return;

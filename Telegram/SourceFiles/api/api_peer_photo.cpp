@@ -11,6 +11,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "apiwrap.h"
 #include "base/random.h"
 #include "base/unixtime.h"
+#include "core/application.h"
+#include "core/core_settings.h"
 #include "data/stickers/data_stickers.h"
 #include "data/data_channel.h"
 #include "data/data_chat.h"
@@ -799,7 +801,8 @@ void PeerPhoto::ready(FullMsgId msgId, ReadyFiles &&files) {
 void PeerPhoto::requestUserPhotos(
 		not_null<UserData*> user,
 		UserPhotoId afterId) {
-	if (_userPhotosRequests.contains(user)) {
+	if (Core::App().settings().blockUserpics()
+		|| _userPhotosRequests.contains(user)) {
 		return;
 	}
 

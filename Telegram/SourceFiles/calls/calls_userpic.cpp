@@ -8,6 +8,8 @@ https://github.com/telegramdesktop/tdesktop/blob/master/LEGAL
 #include "calls/calls_userpic.h"
 
 #include "apiwrap.h" // requestFullPeer.
+#include "core/application.h"
+#include "core/core_settings.h"
 #include "data/data_changes.h"
 #include "data/data_cloud_file.h"
 #include "data/data_file_origin.h"
@@ -129,6 +131,14 @@ int Userpic::size() const {
 }
 
 void Userpic::processPhoto() {
+	if (Core::App().settings().blockUserpics()) {
+		_userpic = {};
+		_photo = nullptr;
+		_userPhoto = QPixmap();
+		_userPhotoFull = false;
+		refreshPhoto();
+		return;
+	}
 	_userpic = _peer->createUserpicView();
 	_peer->loadUserpic();
 	const auto photo = _peer->userpicPhotoId()
