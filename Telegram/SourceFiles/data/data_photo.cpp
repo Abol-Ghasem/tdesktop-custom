@@ -341,8 +341,8 @@ void PhotoData::load(
 	if (Core::App().settings().blockUserpics()) {
 		const auto isPeerPhoto = Data::IsProfilePhotoOrigin(origin)
 			|| (peer
-				&& !v::is<Data::FileOriginMessage>(origin)
-				&& !v::is<Data::FileOriginStory>(origin));
+				&& !v::is<Data::FileOriginMessage>(origin.data)
+				&& !v::is<Data::FileOriginStory>(origin.data));
 		if (isPeerPhoto) {
 			return;
 		}
@@ -552,8 +552,8 @@ void PhotoData::loadVideo(Data::PhotoSize size, Data::FileOrigin origin) {
 	if (Core::App().settings().blockUserpics()) {
 		const auto isPeerPhoto = Data::IsProfilePhotoOrigin(origin)
 			|| (peer
-				&& !v::is<Data::FileOriginMessage>(origin)
-				&& !v::is<Data::FileOriginStory>(origin));
+				&& !v::is<Data::FileOriginMessage>(origin.data)
+				&& !v::is<Data::FileOriginStory>(origin.data));
 		if (isPeerPhoto) {
 			return;
 		}
@@ -618,8 +618,8 @@ auto PhotoData::createStreamingLoader(
 	if (Core::App().settings().blockUserpics()) {
 		const auto isPeerPhoto = Data::IsProfilePhotoOrigin(origin)
 			|| (peer
-				&& !v::is<Data::FileOriginMessage>(origin)
-				&& !v::is<Data::FileOriginStory>(origin));
+				&& !v::is<Data::FileOriginMessage>(origin.data)
+				&& !v::is<Data::FileOriginStory>(origin.data));
 		if (isPeerPhoto) {
 			return nullptr;
 		}
